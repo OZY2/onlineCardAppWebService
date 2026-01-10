@@ -53,3 +53,34 @@ app.post('/addpokemon', async (req, res) => {
         res.status(500).json({message: 'Server error - could not add pokemon ' + name});
     }
 });
+
+// Route: Edit/Update a Pokemon
+app.put('/pokemon/:id', async (req, res) => {
+    const { dex_number, name, dex_entry } = req.body;
+    try {
+        let connection = await mysql.createConnection(dbConfig);
+        await connection.execute(
+            'UPDATE pokemon SET dex_number = ?, name = ?, dex_entry = ? WHERE id = ?',
+            [dex_number, name, dex_entry, req.params.id]
+        );
+        res.json({message: 'Pokemon updated successfully'});
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({message: 'Server error - could not update pokemon'});
+    }
+});
+
+// Route: Delete a Pokemon
+app.delete('/pokemon/:id', async (req, res) => {
+    try {
+        let connection = await mysql.createConnection(dbConfig);
+        await connection.execute(
+            'DELETE FROM pokemon WHERE id = ?',
+            [req.params.id]
+        );
+        res.json({message: 'Pokemon deleted successfully'});
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({message: 'Server error - could not delete pokemon'});
+    }
+});
